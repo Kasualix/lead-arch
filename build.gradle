@@ -45,7 +45,7 @@ subprojects {
     apply plugin: 'architectury-plugin'
 
     base {
-        archivesName = "$archives_name-$project.name"
+        archivesName = "${archives_name}-${project.name}"
     }
 
     repositories {
@@ -65,7 +65,7 @@ subprojects {
     }
 
     dependencies {
-        minecraft "net.minecraft:minecraft:$minecraft_version"
+        minecraft "net.minecraft:minecraft:${minecraft_version}"
         mappings loom.layered {
             officialMojangMappings()
             parchment("org.parchmentmc.data:parchment-${minecraft_version}:${depVersionMap.get(minecraft_version).get("parchment")}@zip")
