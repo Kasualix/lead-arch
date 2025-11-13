@@ -1,4 +1,4 @@
-IEventBus modBus, Dist dist, ModContainer container
+
 
 # Proxy
 systemProp.http.proxyHost=localhost
