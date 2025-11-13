@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "me.kall.lead.forge.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "minVersion": "0.8",
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

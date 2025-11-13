@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "lead",
+  "version": "${version}",
+  "name": "Lead",
+  "description": "A minecraft mod",
+  "authors": [
+    "Kall"
+  ],
+  "contact": {
+    "homepage": "https://github.com/Kasualix",
+    "sources": "https://github.com/Kasualix"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "me.kall.lead.fabric.LeadFabric"
+    ],
+    "client": [
+      "me.kall.lead.fabric.client.LeadFabricClient"
+    ]
+  },
+  "mixins": [
+    "lead.mixins.json",
+    "lead-fabric.mixins.json"
+  ],
+  "depends": {
+    "java": ">=8"
+  }
+}

@@ -1,0 +1,17 @@
+plugins {
+    id 'com.gradleup.shadow'
+}
+
+architectury {
+    common enabled_platforms.split(',')
+}
+
+configurations {
+    shadow
+    implementation.extendsFrom(shadow)
+}
+
+dependencies {
+    modImplementation "net.fabricmc:fabric-loader:0.17.3"
+    if (use_mixin_extras) shadow(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixin_extras_version}"))
+}

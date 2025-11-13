@@ -1,0 +1,85 @@
+plugins {
+    id 'dev.architectury.loom' version '1.11-SNAPSHOT' apply false
+    id 'architectury-plugin' version '3.4-SNAPSHOT'
+    id 'com.gradleup.shadow' version '8.3.6' apply false
+    id 'net.darkhax.curseforgegradle' version '1.1.+'
+}
+
+architectury {
+    minecraft = minecraft_version
+}
+
+allprojects {
+    group = maven_group
+    version = project.minecraft_version + "-" + mod_version
+}
+
+Map<String, Map<String, String>> depVersionMap = new HashMap<>()
+
+depVersionMap.computeIfAbsent("1.20.1", key -> new HashMap<>()).put("parchment", "2023.09.03")
+depVersionMap.computeIfAbsent("1.19.2", key -> new HashMap<>()).put("parchment", "2022.11.27")
+depVersionMap.computeIfAbsent("1.18.2", key -> new HashMap<>()).put("parchment", "2022.11.06")
+depVersionMap.computeIfAbsent("1.16.5", key -> new HashMap<>()).put("parchment", "2022.03.06")
+depVersionMap.computeIfAbsent("1.21.1", key -> new HashMap<>()).put("parchment", "2024.11.17")
+depVersionMap.computeIfAbsent("1.21.8", key -> new HashMap<>()).put("parchment", "2025.09.14")
+
+
+depVersionMap.computeIfAbsent("1.20.1", key -> new HashMap<>()).put("java", "17")
+depVersionMap.computeIfAbsent("1.19.2", key -> new HashMap<>()).put("java", "17")
+depVersionMap.computeIfAbsent("1.18.2", key -> new HashMap<>()).put("java", "17")
+depVersionMap.computeIfAbsent("1.16.5", key -> new HashMap<>()).put("java", "8")
+depVersionMap.computeIfAbsent("1.21.1", key -> new HashMap<>()).put("java", "21")
+depVersionMap.computeIfAbsent("1.21.8", key -> new HashMap<>()).put("java", "21")
+
+Map<String, JavaVersion> javaVersionMap = new HashMap<>()
+
+javaVersionMap.put("1.20.1", JavaVersion.VERSION_17)
+javaVersionMap.put("1.19.2", JavaVersion.VERSION_17)
+javaVersionMap.put("1.18.2", JavaVersion.VERSION_17)
+javaVersionMap.put("1.16.5", JavaVersion.VERSION_1_8)
+javaVersionMap.put("1.21.1", JavaVersion.VERSION_21)
+javaVersionMap.put("1.21.8", JavaVersion.VERSION_21)
+
+subprojects {
+    apply plugin: 'dev.architectury.loom'
+    apply plugin: 'architectury-plugin'
+
+    base {
+        archivesName = "$archives_name-$project.name"
+    }
+
+    repositories {
+        maven {
+            name = "Modrinth"
+            url = "https://api.modrinth.com/maven"
+            content { includeGroup "maven.modrinth" }
+        }
+        maven {
+            url "https://cursemaven.com"
+            content { includeGroup "curse.maven" }
+        }
+    }
+
+    loom {
+        silentMojangMappingsLicense()
+    }
+
+    dependencies {
+        minecraft "net.minecraft:minecraft:$minecraft_version"
+        mappings loom.layered {
+            officialMojangMappings()
+            parchment("org.parchmentmc.data:parchment-${minecraft_version}:${depVersionMap.get(minecraft_version).get("parchment")}@zip")
+        }
+    }
+
+    java {
+        withSourcesJar()
+        JavaVersion javaVersion = javaVersionMap.get(minecraft_version)
+        sourceCompatibility = javaVersion
+        targetCompatibility = javaVersion
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        it.options.release.set(Integer.valueOf(depVersionMap.get(minecraft_version).get("java")))
+    }
+}

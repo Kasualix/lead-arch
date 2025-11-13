@@ -1,0 +1,98 @@
+import net.darkhax.curseforgegradle.TaskPublishCurseForge
+import net.darkhax.curseforgegradle.UploadArtifact
+
+plugins {
+    id 'com.gradleup.shadow'
+}
+
+loom {
+    forge {
+        mixinConfig "lead.mixins.json"
+        mixinConfig "lead-forge.mixins.json"
+    }
+}
+
+architectury {
+    platformSetupLoomIde()
+    forge()
+}
+
+configurations {
+    shadow
+    implementation.extendsFrom(shadow)
+
+    common {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentForge.extendsFrom common
+    
+    shadowBundle {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+Map<String, Map<String, String>> depVersionMap = new HashMap<>()
+
+depVersionMap.computeIfAbsent("1.20.1", key -> new HashMap<>()).put("forge", "47.4.10")
+depVersionMap.computeIfAbsent("1.19.2", key -> new HashMap<>()).put("forge", "43.5.1")
+depVersionMap.computeIfAbsent("1.18.2", key -> new HashMap<>()).put("forge", "40.3.11")
+depVersionMap.computeIfAbsent("1.16.5", key -> new HashMap<>()).put("forge", "36.2.42")
+
+
+dependencies {
+    forge "net.minecraftforge:forge:${minecraft_version}-${depVersionMap.get(minecraft_version).get("forge")}"
+
+    common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
+    shadowBundle project(path: ':common', configuration: 'transformProductionForge')
+
+    if (use_mixin_extras) shadow(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixin_extras_version}"))
+}
+
+processResources {
+    inputs.property 'version', project.version
+
+    filesMatching('META-INF/mods.toml') {
+        expand version: inputs.properties.version
+    }
+}
+
+shadowJar {
+    configurations = [project.configurations.shadowBundle, project.configurations.shadow]
+    relocate "com.llamalad7.mixinextras", "me.kall.${archives_name}.mixinextras"
+    mergeServiceFiles()
+    archiveClassifier = 'dev-shadow'
+}
+
+remapJar {
+    dependsOn tasks.named("shadowJar")
+    inputFile.set shadowJar.archiveFile
+    archiveClassifier = null
+}
+
+tasks.register("publishCurseForge", TaskPublishCurseForge) {
+    apiToken = System.getenv("CURSEFORGE_TOKEN")
+    disableVersionDetection()
+
+    String changelog = rootDir.toPath().resolve("CHANGELOG.md").getText("UTF-8")
+
+    UploadArtifact mainFile = upload(curseforge_id, remapJar)
+    mainFile.displayName = "${archives_name}-${version}"
+    mainFile.releaseType = "release"
+    mainFile.changelog = changelog
+    mainFile.changelogType = "markdown"
+    mainFile.addModLoader("Forge")
+    if (minecraft_version == "1.16.5") {
+        mainFile.addJavaVersion("Java 17", "Java 8")
+    } else {
+        mainFile.addJavaVersion("Java 17")
+    }
+    mainFile.addGameVersion(minecraft_version)
+
+    UploadArtifact sourceFile = mainFile.withAdditionalFile(sourcesJar)
+    sourceFile.changelog = changelog
+    sourceFile.changelogType = "markdown"
+}
